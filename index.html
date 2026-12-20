@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Где сейчас МКС?</title>
+<style>
+:root{--navy:#10233f;--blue:#2864dc;--muted:#63748b;--line:#dce5f1}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:var(--navy);background:radial-gradient(circle at 15% 10%,#233d69 0,#101d36 42%,#081322 100%);padding:28px 16px}
+.wrap{width:min(100%,980px);margin:auto}.top{text-align:center;color:white;padding:18px 0 26px}.tag{color:#9dc2ff;font-size:12px;font-weight:bold;letter-spacing:.2em;text-transform:uppercase}h1{font-size:clamp(32px,6vw,54px);margin:12px 0}.lead{color:#c3d0e4;line-height:1.6;max-width:650px;margin:auto}
+.panel{background:#fff;border-radius:24px;padding:clamp(20px,4vw,38px);box-shadow:0 24px 70px #0005}.status{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--muted);text-align:center;min-height:28px}.dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}.dot.live{background:#16a36a;box-shadow:0 0 0 5px #16a36a20}.coords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0}.coord{background:#f3f7fd;border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}.coord span{display:block;color:var(--muted);font-size:13px;margin-bottom:10px}.coord strong{font-size:clamp(24px,5vw,38px);overflow-wrap:anywhere}.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.info{background:#f8fafc;border-radius:14px;padding:14px;text-align:center}.info small{display:block;color:var(--muted);margin-bottom:6px}.info b{font-size:16px}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}button,.map{border:0;border-radius:12px;min-height:48px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;text-decoration:none;cursor:pointer}button{background:var(--blue);color:#fff}button:disabled{opacity:.65;cursor:wait}.map{background:#eaf1ff;color:#1748a5}.hint{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;margin:20px 0 0}.error{color:#b42318}.footer{text-align:center;color:#aebbd0;font-size:12px;margin:18px 0 0}.footer a{color:#d9e7ff}
+@media(max-width:560px){body{padding:12px}.coords,.extra{grid-template-columns:1fr}.actions{flex-direction:column}button,.map{width:100%}.top{padding-top:24px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="tag">Live space tracker · МКС</div><h1>Где сейчас МКС?</h1><p class="lead">Текущая позиция Международной космической станции над Землёй. Координаты обновляются автоматически.</p></header>
+<section class="panel" aria-label="Текущее положение станции">
+<p class="status" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Подключаемся к источнику данных…</span></p>
+<div class="coords"><div class="coord"><span>Широта</span><strong id="lat">—</strong></div><div class="coord"><span>Долгота</span><strong id="lon">—</strong></div></div>
+<div class="extra"><div class="info"><small>Время измерения</small><b id="time">Ожидание данных</b></div><div class="info"><small>Источник</small><b id="source">—</b></div></div>
+<div class="actions"><button id="refresh" type="button">↻ Обновить координаты</button><a class="map" id="map" href="https://www.openstreetmap.org/" target="_blank" rel="noopener">Открыть карту</a></div>
+<p class="hint" id="cacheNote">После первого успешного запроса страница обновляет координаты автоматически раз в минуту.</p>
+</section><p class="footer">Учебный проект · Вариант 8 · Данные предоставляются внешними открытыми API.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let busy=false;
+async function updateISS(){if(busy)return;busy=true;$('refresh').disabled=true;$('statusText').textContent='Получаем актуальные координаты…';$('dot').className='dot';$('status').classList.remove('error');
+try{const response=await fetch('/iss',{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Ошибка получения данных');
+$('lat').textContent=Number(data.latitude).toFixed(5)+'°';$('lon').textContent=Number(data.longitude).toFixed(5)+'°';$('time').textContent=data.time_utc;$('source').textContent=data.source;$('map').href=data.map_url;$('statusText').textContent=data.cached?'Координаты показаны из кэша (до 60 секунд).':'Положение станции успешно получено.';$('dot').className='dot live';$('cacheNote').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU')+'. Автообновление — раз в 60 секунд.';
+}catch(e){$('statusText').textContent=e.message;$('status').classList.add('error');$('cacheNote').textContent='Проверь, что сервер запущен и компьютер подключён к интернету.';}finally{busy=false;$('refresh').disabled=false;}}
+$('refresh').addEventListener('click',updateISS);
+// Получаем координаты сразу после открытия главной страницы, а не ждём нажатия.
+updateISS();setInterval(updateISS,60000);
+</script></body></html>
